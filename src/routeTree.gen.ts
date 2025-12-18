@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreateRoomIndexRouteImport } from './routes/create-room/index'
+import { Route as DrawRoomRoomIdRouteImport } from './routes/draw-room/$roomId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,30 +23,39 @@ const CreateRoomIndexRoute = CreateRoomIndexRouteImport.update({
   path: '/create-room/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DrawRoomRoomIdRoute = DrawRoomRoomIdRouteImport.update({
+  id: '/draw-room/$roomId',
+  path: '/draw-room/$roomId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/draw-room/$roomId': typeof DrawRoomRoomIdRoute
   '/create-room': typeof CreateRoomIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/draw-room/$roomId': typeof DrawRoomRoomIdRoute
   '/create-room': typeof CreateRoomIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/draw-room/$roomId': typeof DrawRoomRoomIdRoute
   '/create-room/': typeof CreateRoomIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/create-room'
+  fullPaths: '/' | '/draw-room/$roomId' | '/create-room'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/create-room'
-  id: '__root__' | '/' | '/create-room/'
+  to: '/' | '/draw-room/$roomId' | '/create-room'
+  id: '__root__' | '/' | '/draw-room/$roomId' | '/create-room/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DrawRoomRoomIdRoute: typeof DrawRoomRoomIdRoute
   CreateRoomIndexRoute: typeof CreateRoomIndexRoute
 }
 
@@ -65,11 +75,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreateRoomIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/draw-room/$roomId': {
+      id: '/draw-room/$roomId'
+      path: '/draw-room/$roomId'
+      fullPath: '/draw-room/$roomId'
+      preLoaderRoute: typeof DrawRoomRoomIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DrawRoomRoomIdRoute: DrawRoomRoomIdRoute,
   CreateRoomIndexRoute: CreateRoomIndexRoute,
 }
 export const routeTree = rootRouteImport
