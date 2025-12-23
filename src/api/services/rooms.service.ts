@@ -21,6 +21,10 @@ class RoomsService {
       await apiClient.post<Promise<Room>>('/rooms/create', { name, creatorId })
     ).data
   }
+
+  public async delete(id: string) {
+    return (await apiClient.delete(`/rooms/${id}`)).data
+  }
 }
 
 export const roomsService = new RoomsService()

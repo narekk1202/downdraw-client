@@ -12,4 +12,7 @@ export const roomsOptions = {
     mutationFn: ({ name, creatorId }: { name: string; creatorId: string }) =>
       roomsService.create({ name, creatorId }),
   }),
+  delete: mutationOptions({
+    mutationFn: (roomId: string) => roomsService.delete(roomId),
+  }),
 }

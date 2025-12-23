@@ -1,8 +1,9 @@
 import { roomsOptions } from '@/api/request-options/rooms.options'
 import { Button } from '@/components/ui/button'
 import { getUser } from '@/utils/user'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { toast } from 'sonner'
 
 export const Route = createFileRoute('/draw-room/$roomId')({
   component: RouteComponent,
@@ -11,6 +12,21 @@ export const Route = createFileRoute('/draw-room/$roomId')({
 function RouteComponent() {
   const { roomId } = Route.useParams()
   const { data } = useQuery(roomsOptions.getById(roomId))
+  const deleteRoomMutation = useMutation(roomsOptions.delete)
+
+  const navigate = Route.useNavigate()
+
+  const handleDeleteRoom = () => {
+    deleteRoomMutation.mutate(roomId, {
+      onSuccess: () => {
+        navigate({ to: '/' })
+      },
+      onError: (error) => {
+        console.error('Error deleting room:', error)
+        toast.error('Failed to delete the room. Please try again.')
+      },
+    })
+  }
 
   return (
     <main className="w-full min-h-screen flex flex-col items-start p-3 gap-2">
@@ -19,7 +35,13 @@ function RouteComponent() {
           <Button>Leave Room</Button>
         </Link>
         {data?.creatorId === getUser()?.id && (
-          <Button variant={'destructive'}>Delete Room</Button>
+          <Button
+            onClick={handleDeleteRoom}
+            disabled={deleteRoomMutation.isPending}
+            variant={'destructive'}
+          >
+            {deleteRoomMutation.isPending ? 'Deleting...' : 'Delete Room'}
+          </Button>
         )}
       </div>
       <div className="w-full min-h-screen flex justify-between gap-2">
