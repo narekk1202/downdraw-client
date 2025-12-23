@@ -1,4 +1,4 @@
-import { roomsQueryOptions } from '@/api/query-options/rooms.options'
+import { roomsOptions } from '@/api/request-options/rooms.options'
 import RoomItem from '@/components/shared/room-item'
 import { Button } from '@/components/ui/button'
 import { useQuery } from '@tanstack/react-query'
@@ -7,7 +7,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 export const Route = createFileRoute('/')({ component: App })
 
 function App() {
-  const { data, isLoading } = useQuery(roomsQueryOptions())
+  const { data, isLoading } = useQuery(roomsOptions.getAll)
 
   return (
     <main className="max-w-7xl mx-auto flex flex-col items-center p-3">
@@ -26,7 +26,7 @@ function App() {
                 createdAt={room.createdAt}
               />
             ))}
-          {isLoading && <p>Loading rooms...</p>}
+          {isLoading && <p className="text-center">Loading rooms...</p>}
           {!isLoading && data?.rooms.length === 0 && (
             <p className="text-center">No rooms available. Create one!</p>
           )}

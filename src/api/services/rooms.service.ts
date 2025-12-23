@@ -1,9 +1,14 @@
-import type { Rooms } from '@/types/rooms.types'
+import type { Room, Rooms } from '@/types/rooms.types'
 import { apiClient } from '../api-client'
 
 class RoomsService {
   public async getAll(): Promise<Rooms> {
     return (await apiClient.get<Promise<Rooms>>('/rooms')).data
+  }
+
+  public async create({ name }: { name: string }): Promise<Room> {
+    return (await apiClient.post<Promise<Room>>('/rooms/create', { name }))
+      .data
   }
 }
 
