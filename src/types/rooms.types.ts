@@ -5,6 +5,7 @@ export interface Rooms {
 export interface Room {
   id: string;
   name: string;
+  creatorId: string;
   createdAt: string;
   updatedAt: string;
 }

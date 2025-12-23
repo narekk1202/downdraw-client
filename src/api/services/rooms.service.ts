@@ -6,6 +6,10 @@ class RoomsService {
     return (await apiClient.get<Promise<Rooms>>('/rooms')).data
   }
 
+  public async getById(id: string): Promise<Room | null> {
+    return (await apiClient.get<Promise<Room>>(`/rooms/${id}`)).data
+  }
+
   public async create({
     name,
     creatorId,
