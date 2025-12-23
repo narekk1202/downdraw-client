@@ -1,5 +1,6 @@
 import { roomsOptions } from '@/api/request-options/rooms.options'
 import RoomItem from '@/components/shared/room-item'
+import UsernameBox from '@/components/shared/username-box'
 import { Button } from '@/components/ui/button'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -13,6 +14,7 @@ function App() {
     <main className="max-w-7xl mx-auto flex flex-col items-center p-3">
       <h1 className="text-2xl font-bold">Welcome to Downdraw</h1>
 
+      <UsernameBox />
       <div className="max-w-96 w-full flex flex-col gap-4 items-center p-5 rounded-lg border-2 mt-16">
         <h2 className="font-bold text-center">Existing Rooms</h2>
 

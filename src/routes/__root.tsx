@@ -11,7 +11,9 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
 
 import { Toaster } from '@/components/ui/sonner'
+import { createUser } from '@/utils/user'
 import type { QueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -43,6 +45,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    createUser()
+  }, [])
+
   return (
     <html lang="en">
       <head>

@@ -6,9 +6,16 @@ class RoomsService {
     return (await apiClient.get<Promise<Rooms>>('/rooms')).data
   }
 
-  public async create({ name }: { name: string }): Promise<Room> {
-    return (await apiClient.post<Promise<Room>>('/rooms/create', { name }))
-      .data
+  public async create({
+    name,
+    creatorId,
+  }: {
+    name: string
+    creatorId: string
+  }): Promise<Room> {
+    return (
+      await apiClient.post<Promise<Room>>('/rooms/create', { name, creatorId })
+    ).data
   }
 }
 
