@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { getUser } from '@/utils/user'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
+import CanvasDraw from 'react-canvas-draw'
 import { toast } from 'sonner'
 
 export const Route = createFileRoute('/draw-room/$roomId')({
@@ -45,8 +46,10 @@ function RouteComponent() {
         )}
       </div>
       <div className="w-full min-h-screen flex justify-between gap-2">
-        <canvas className="w-9/12 min-h-screen border-2"></canvas>
-        <div className="w-full min-h-screen border-2 flex flex-col items-start p-3">
+        <section className="w-full min-h-screen border-2">
+          <CanvasDraw style={{ width: '100%', height: '100%' }} />
+        </section>
+        <div className="w-1/4 min-h-screen border-2 flex flex-col items-start p-3">
           <h1 className="font-bold">Connected Users</h1>
         </div>
       </div>
