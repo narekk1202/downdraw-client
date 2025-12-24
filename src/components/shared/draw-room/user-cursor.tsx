@@ -5,15 +5,15 @@ const UserCursor = ({ cursor }: { cursor: RemoteCursor }) => {
   return (
     <div
       key={cursor.userId}
-      className="absolute pointer-events-none z-50 transition-all duration-75"
+      className="absolute pointer-events-none z-50 transition-all duration-75 ease-out"
       style={{
-        left: cursor.position.x,
-        top: cursor.position.y,
+        left: `${cursor.position.x * 100}%`,
+        top: `${cursor.position.y * 100}%`,
         transform: 'translate(-2px, -2px)',
       }}
     >
-      <Pen className="text-indigo-500" fill="#615FFF" />
-      <span className="absolute left-6 top-0 bg-indigo-500 text-white text-xs px-2 py-0.5 rounded whitespace-nowrap">
+      <Pen className="text-indigo-500 w-4 h-4" fill="#615FFF" />
+      <span className="absolute left-4 top-2 bg-indigo-500 text-white text-[10px] px-1.5 py-0.5 rounded-md rounded-tl-none whitespace-nowrap shadow-sm">
         {cursor.userName}
       </span>
     </div>

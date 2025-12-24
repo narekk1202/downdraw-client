@@ -44,7 +44,9 @@ const DrawCanvas = forwardRef<DrawCanvasRef, DrawCanvasProps>(
   ) => {
     const canvasRef = useRef<CanvasDrawInstance | null>(null)
     const canvasContainerRef = useRef<HTMLDivElement | null>(null)
+
     const isLoadingDrawing = useRef(false)
+    const isInteractionInProgress = useRef(false)
 
     useImperativeHandle(ref, () => ({
       undo: () => {
@@ -55,7 +57,7 @@ const DrawCanvas = forwardRef<DrawCanvasRef, DrawCanvasProps>(
               const data = canvasRef.current.getSaveData()
               sendDrawingData(data)
             }
-          }, 50)
+          }, 100)
         }
       },
       clear: () => {
@@ -67,23 +69,19 @@ const DrawCanvas = forwardRef<DrawCanvasRef, DrawCanvasProps>(
     }))
 
     useEffect(() => {
-      if (
-        initialDrawingData &&
-        canvasRef.current &&
-        !isLoadingDrawing.current
-      ) {
+      if (initialDrawingData && canvasRef.current) {
         isLoadingDrawing.current = true
-        try {
-          canvasRef.current.loadSaveData(initialDrawingData, true)
-        } catch (e) {
-          console.error('Error loading initial drawing:', e)
-        }
+        canvasRef.current.loadSaveData(initialDrawingData, true)
         isLoadingDrawing.current = false
       }
     }, [initialDrawingData])
 
     useEffect(() => {
       if (remoteDrawingData && canvasRef.current && !isLoadingDrawing.current) {
+        if (isInteractionInProgress.current) {
+          return
+        }
+
         isLoadingDrawing.current = true
         try {
           canvasRef.current.loadSaveData(remoteDrawingData, true)
@@ -91,19 +89,23 @@ const DrawCanvas = forwardRef<DrawCanvasRef, DrawCanvasProps>(
           console.error('Error loading remote drawing:', e)
         }
         isLoadingDrawing.current = false
+
         clearRemoteDrawingData()
       }
     }, [remoteDrawingData, clearRemoteDrawingData])
 
     useEffect(() => {
       if (shouldClearCanvas && canvasRef.current) {
+        isLoadingDrawing.current = true
         canvasRef.current.clear()
+        isLoadingDrawing.current = false
         clearShouldClearCanvas()
       }
     }, [shouldClearCanvas, clearShouldClearCanvas])
 
     const handleCanvasChange = (canvas: CanvasDrawInstance) => {
       if (isLoadingDrawing.current) return
+
       const data = canvas.getSaveData()
       sendDrawingData(data)
     }
@@ -111,9 +113,26 @@ const DrawCanvas = forwardRef<DrawCanvasRef, DrawCanvasProps>(
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
       if (!canvasContainerRef.current) return
       const rect = canvasContainerRef.current.getBoundingClientRect()
-      const x = e.clientX - rect.left
-      const y = e.clientY - rect.top
-      sendCursorPosition({ x, y })
+      const x = (e.clientX - rect.left) / rect.width
+      const y = (e.clientY - rect.top) / rect.height
+      const constrainedX = Math.max(0, Math.min(1, x))
+      const constrainedY = Math.max(0, Math.min(1, y))
+      sendCursorPosition({ x: constrainedX, y: constrainedY })
+    }
+
+    const handleMouseDown = () => {
+      isInteractionInProgress.current = true
+    }
+
+    const handleMouseUp = () => {
+      isInteractionInProgress.current = false
+
+      if (remoteDrawingData) {
+        isLoadingDrawing.current = true
+        canvasRef.current?.loadSaveData(remoteDrawingData, true)
+        isLoadingDrawing.current = false
+        clearRemoteDrawingData()
+      }
     }
 
     return (
@@ -121,6 +140,9 @@ const DrawCanvas = forwardRef<DrawCanvasRef, DrawCanvasProps>(
         ref={canvasContainerRef}
         className="w-full min-h-screen border-2 relative"
         onMouseMove={handleMouseMove}
+        onMouseDown={handleMouseDown}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
       >
         <CanvasDraw
           ref={(ref) => {
@@ -134,6 +156,7 @@ const DrawCanvas = forwardRef<DrawCanvasRef, DrawCanvasProps>(
           catenaryColor="#000000"
           canvasWidth={1200}
           canvasHeight={800}
+          enablePanAndZoom={false}
         />
         {Array.from(remoteCursors.values()).map((cursor) => (
           <UserCursor key={cursor.userId} cursor={cursor} />
