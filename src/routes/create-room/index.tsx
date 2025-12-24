@@ -1,36 +1,16 @@
-import { roomsOptions } from '@/api/request-options/rooms.options'
 import UsernameBox from '@/components/shared/username-box'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { getUser } from '@/utils/user'
-import { useMutation } from '@tanstack/react-query'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
-import { toast } from 'sonner'
+import { useCreateRoom } from '@/hooks/create-room/use-create-room'
+import { createFileRoute, Link } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/create-room/')({
   component: RouteComponent,
 })
 
 function RouteComponent() {
-  const navigate = useNavigate()
-  const [roomName, setRoomName] = useState('')
-  const createRoom = useMutation(roomsOptions.create)
-
-  const handleCreateRoom = async () => {
-    createRoom.mutate({name: roomName, creatorId: getUser()?.id!}, {
-      onSuccess: (room) => {
-        navigate({
-          to: '/draw-room/$roomId',
-          params: { roomId: room.id },
-        })
-      },
-      onError: (error) => {
-        toast.error('Failed to create room. Please try again.')
-        console.error('Error creating room:', error)
-      },
-    })
-  }
+  const { roomName, setRoomName, createRoom, handleCreateRoom } =
+    useCreateRoom()
 
   return (
     <main className="max-w-7xl mx-auto flex flex-col items-center p-3">

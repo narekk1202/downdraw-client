@@ -1,7 +1,8 @@
-import { roomsOptions } from '@/api/request-options/rooms.options'
+import ConnectedUsers from '@/components/shared/draw-room/connected-users'
 import { Button } from '@/components/ui/button'
+import { useDrawRoomRequests } from '@/hooks/draw-room/use-draw-room-requests'
+import { useDrawRoomSocket } from '@/hooks/draw-room/use-draw-room-socket'
 import { getUser } from '@/utils/user'
-import { useMutation, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import CanvasDraw from 'react-canvas-draw'
 import { toast } from 'sonner'
@@ -12,21 +13,19 @@ export const Route = createFileRoute('/draw-room/$roomId')({
 
 function RouteComponent() {
   const { roomId } = Route.useParams()
-  const { data } = useQuery(roomsOptions.getById(roomId))
-  const deleteRoomMutation = useMutation(roomsOptions.delete)
-
   const navigate = Route.useNavigate()
+  const { connectedUsers } = useDrawRoomSocket(roomId)
+  const { room, isError, isLoading, handleDeleteRoom, deleteRoomMutation } =
+    useDrawRoomRequests(roomId)
 
-  const handleDeleteRoom = () => {
-    deleteRoomMutation.mutate(roomId, {
-      onSuccess: () => {
-        navigate({ to: '/' })
-      },
-      onError: (error) => {
-        console.error('Error deleting room:', error)
-        toast.error('Failed to delete the room. Please try again.')
-      },
-    })
+  if (isLoading) {
+    return <div className="p-4">Loading room data...</div>
+  }
+
+  if (isError || !room) {
+    toast.error('Room not found or was just deleted.')
+    navigate({ to: '/' })
+    return null
   }
 
   return (
@@ -35,7 +34,7 @@ function RouteComponent() {
         <Link to="/">
           <Button>Leave Room</Button>
         </Link>
-        {data?.creatorId === getUser()?.id && (
+        {room.creatorId === getUser()?.id && (
           <Button
             onClick={handleDeleteRoom}
             disabled={deleteRoomMutation.isPending}
@@ -49,9 +48,7 @@ function RouteComponent() {
         <section className="w-full min-h-screen border-2">
           <CanvasDraw style={{ width: '100%', height: '100%' }} />
         </section>
-        <div className="w-1/4 min-h-screen border-2 flex flex-col items-start p-3">
-          <h1 className="font-bold">Connected Users</h1>
-        </div>
+        <ConnectedUsers connectedUsers={connectedUsers} />
       </div>
     </main>
   )
